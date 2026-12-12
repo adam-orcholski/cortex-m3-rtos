@@ -85,7 +85,9 @@ namespace kernel::timer
 {
     bool create( kernel::Handle & a_handle, TimeMs a_interval);
     void destroy( kernel::Handle & a_handle);
+    // Interval is measured from this call.
     void start( kernel::Handle & a_handle);
+    // Interval is measured from this call.
     void restart( kernel::Handle & a_handle);
     void stop( kernel::Handle & a_handle);
 }

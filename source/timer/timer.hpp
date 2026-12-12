@@ -71,21 +71,20 @@ namespace kernel::internal::timer
         a_context.m_data.free( static_cast< MemoryBufferIndex> ( a_id));
     }
 
-    inline void start( Context & a_context, Id & a_id)
-    {
-        kernel::hardware::CriticalSection critical_section{ critical_section_priority};
-
-        a_context.m_data.at( static_cast< MemoryBufferIndex> ( a_id)).m_state = State::Started;
-    }
-
-    inline void restart( Context & a_context, Id & a_id)
+    inline void start( Context & a_context, Id & a_id, TimeMs a_current)
     {
         kernel::hardware::CriticalSection critical_section{ critical_section_priority};
 
         volatile Timer & timer = a_context.m_data.at( static_cast< MemoryBufferIndex> ( a_id));
 
-        timer.m_start = timer.m_current;
+        timer.m_start = a_current;
+        timer.m_current = a_current;
         timer.m_state = State::Started;
+    }
+
+    inline void restart( Context & a_context, Id & a_id, TimeMs a_current)
+    {
+        start( a_context, a_id, a_current);
     }
 
     inline void stop( Context & a_context, Id & a_id)

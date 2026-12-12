@@ -1,0 +1,83 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "arm-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/cubeide-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_EXAMPLES": "ON"
+      }
+    },
+    {
+      "name": "arm-debug",
+      "displayName": "ARM Cortex-M3 Debug",
+      "inherits": "arm-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "arm-release",
+      "displayName": "ARM Cortex-M3 Release",
+      "inherits": "arm-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "arm-debug-mingw",
+      "displayName": "ARM Cortex-M3 Debug (MinGW Makefiles)",
+      "inherits": "arm-debug",
+      "generator": "MinGW Makefiles"
+    },
+    {
+      "name": "arm-debug-make",
+      "displayName": "ARM Cortex-M3 Debug (Unix Makefiles)",
+      "inherits": "arm-debug",
+      "generator": "Unix Makefiles"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug"
+    },
+    {
+      "name": "arm-release",
+      "configurePreset": "arm-release"
+    },
+    {
+      "name": "arm-debug-mingw",
+      "configurePreset": "arm-debug-mingw"
+    },
+    {
+      "name": "arm-debug-make",
+      "configurePreset": "arm-debug-make"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "arm-release",
+      "configurePreset": "arm-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

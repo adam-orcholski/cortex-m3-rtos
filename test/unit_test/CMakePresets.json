@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "host-unit-tests",
+      "displayName": "Host CppUTest",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../build/host-unit-tests",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "host-unit-tests",
+      "configurePreset": "host-unit-tests"
+    }
+  ]
+}

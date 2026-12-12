@@ -152,7 +152,15 @@ namespace kernel::hardware
 
         void putChar( char c)
         {
+#ifdef RTOS_QEMU_TEST
+            // ARM semihosting SYS_WRITEC so QEMU -nographic can capture output.
+            volatile char ch = c;
+            register int r0 asm( "r0") = 0x03;
+            register volatile char * r1 asm( "r1") = &ch;
+            __ASM volatile ( "bkpt 0xAB" : : "r"( r0), "r"( r1) : "memory");
+#else
             ITM_SendChar( c);
+#endif
         }
 
         void print( const char * s)
@@ -166,7 +174,11 @@ namespace kernel::hardware
 
         void setBreakpoint()
         {
+#ifdef RTOS_QEMU_TEST
+            debug::print( "BREAKPOINT\r\n");
+#else
             __BKPT( 0);
+#endif
         }
     }
 }

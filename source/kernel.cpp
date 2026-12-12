@@ -2,6 +2,10 @@
 
 #include "hardware/hardware.hpp"
 
+#ifdef RTOS_UNIT_TEST
+#include <cstring>
+#endif
+
 #include "system_timer/system_timer.hpp"
 #include "task/task.hpp"
 #include "scheduler/scheduler.hpp"
@@ -405,7 +409,8 @@ namespace kernel::timer
         internal::lock::enter( internal::context::m_lock);
         {
             auto timer_id = internal::handle::getId< internal::timer::Id>( a_handle);
-            internal::timer::start( internal::context::m_timers, timer_id);
+            TimeMs current_time = internal::system_timer::get( internal::context::m_systemTimer);
+            internal::timer::start( internal::context::m_timers, timer_id, current_time);
         }
         internal::lock::leave( internal::context::m_lock);
     }
@@ -423,7 +428,8 @@ namespace kernel::timer
         internal::lock::enter( internal::context::m_lock);
         {
             auto timer_id = internal::handle::getId< internal::timer::Id>( a_handle);
-            internal::timer::restart( internal::context::m_timers, timer_id);
+            TimeMs current_time = internal::system_timer::get( internal::context::m_systemTimer);
+            internal::timer::restart( internal::context::m_timers, timer_id, current_time);
         }
         internal::lock::leave( internal::context::m_lock);
     }
@@ -805,6 +811,8 @@ namespace kernel::static_queue
             return false;
         }
 
+        a_handle = internal::handle::create( internal::handle::ObjectType::Queue, created_queue_id);
+
         return true;
     }
 
@@ -1174,3 +1182,30 @@ namespace kernel::internal
         return execute_context_switch;
     }
 }
+
+#ifdef RTOS_UNIT_TEST
+namespace kernel::test
+{
+    void reset()
+    {
+        auto zero = []( auto & a_object)
+        {
+            std::memset( static_cast< void *>( &a_object), 0, sizeof( a_object));
+        };
+
+        zero( internal::context::m_systemTimer);
+        zero( internal::context::m_tasks);
+        zero( internal::context::m_scheduler);
+        zero( internal::context::m_timers);
+        zero( internal::context::m_events);
+        zero( internal::context::m_queue);
+        zero( internal::context::m_lock);
+        internal::context::m_started = false;
+    }
+
+    bool tick()
+    {
+        return internal::tick();
+    }
+}
+#endif

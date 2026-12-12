@@ -14,10 +14,16 @@ https://developer.arm.com/documentation/ddi0403/latest/
 
 Task tracking via github: https://github.com/t4th/cortex-m3-rtos/projects/1
 
+# AI overhaul
+
+Since I have got some tokens left, I used them to add missing thing I never had time to finish - test ;-P.
+The last handcrafted pre-AI commit is e6d5d5af0e229da6aeab4bbe50d9565c766936c3.
+
 ## Table of content
 - [Goals](#goals)
 - [Architecture](#architecture)
 - [Build](#build)
+- [Tests](#tests)
 - [API graphical overview](#api-overview)
 - [API usage examples](#api-usage)
 - [API software examples](#api-software-usage)
@@ -46,7 +52,7 @@ Task tracking via github: https://github.com/t4th/cortex-m3-rtos/projects/1
 - [x] setup gcc project with cmake for linux
 - [ ] adapt HW layer for Cortex-M4
 - [ ] adapt HW layer for Cortex-M7
-- [ ] kernel API tests
+- [x] kernel API tests
 
 ## Implementation decisions
 * tasks should not keep information about life time of system objects created during its quanta time
@@ -160,30 +166,63 @@ Open project **keil\rtos.uvprojx** or call:
 **build.BAT re** to retranslate  
 **build.BAT debug** or **build.BAT d** to start debuging  
 
-### CMake
-Only tested with arm-none-eabi toolchain.
+### CMake (Windows and WSL)
+Builds the kernel library and all examples into `build/arm-debug/`.
 
-To build lib:
+**Preconditions (both)**
+* CMake 3.21 or newer
+* Ninja
+* GNU Arm Embedded Toolchain (`arm-none-eabi-gcc`)
 
-```console
-cd cortex-m3-rtos
-mkdir build
-cd build
+If `arm-none-eabi-gcc` is on `PATH`, you can skip `TOOLCHAIN_PATH`. Otherwise pass the toolchain `bin` directory as shown below, or copy `CMakeUserPresets.json.example` to `CMakeUserPresets.json` and set it there.
 
-cmake -DTOOLCHAIN_PATH="<tools dir>" -DCMAKE_TOOLCHAIN_FILE="../cubeide-gcc.cmake" -G"MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug  ..
-
-cmake --build .
-```
-
-I have used "d:/STM32CubeIDE_1.16.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.12.3.rel1.win32_1.0.200.202406191623/tools/bin/" as TOOLCHAIN_PATH, since I already had CubeIde installed, but you can download it manually.
-
-To build examples, do the same as above, but starting from example directory, for example: "examples\create_task". Of course cmake path to toolchain will be different:
+#### Windows
+Install tools (once):
 
 ```console
-cmake -DTOOLCHAIN_PATH="d:/STM32CubeIDE_1.16.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.12.3.rel1.win32_1.0.200.202406191623/tools/bin/" -DCMAKE_TOOLCHAIN_FILE="../../../cubeide-gcc.cmake" -G"MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug  ..
-
-cmake --build .
+winget install Kitware.CMake
+winget install Ninja-build.Ninja
+winget install Arm.GnuArmEmbeddedToolchain
 ```
+
+Open a **new** terminal so `PATH` updates, then from the repo root:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug
+```
+
+If CMake cannot find the compiler, pass the `bin` folder (version folder name may differ):
+
+```console
+cmake --preset arm-debug "-DTOOLCHAIN_PATH=C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/bin"
+cmake --build --preset arm-debug
+```
+
+Without Ninja, use MinGW Make: `--preset arm-debug-mingw`.
+
+#### WSL (Ubuntu/Debian)
+Install tools (once):
+
+```console
+sudo apt update
+sudo apt install cmake ninja-build gcc-arm-none-eabi
+```
+
+From the repo root:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug
+```
+
+Without Ninja, use Unix Makefiles: `--preset arm-debug-make`.
+
+Release build: `--preset arm-release`.
+
+`cmake --build` also builds and runs the host unit tests and QEMU firmware tests. See [Tests](#tests). Disable with `-DBUILD_UNIT_TESTS=OFF` or `-DBUILD_QEMU_TESTS=OFF`.
+
+VS Code: install **CMake Tools** and **C/C++**. Open the folder; it configures with the `arm-debug` preset and takes includes/sources from CMake.
 
 ### Other
 
@@ -194,6 +233,75 @@ If you want to build this project without Uvision just use any gcc ARM compiler 
 * define preprocessor variable STM32F10X_HD for stm32 vendor headers
 * add include paths: source; external/arm; external/st/STM32F10x
 * and of course add kernel files to compiler: source/kernel.cpp and source/hardware/armv7m/hardware.cpp
+
+## Tests <a name="tests"/>
+Two suites:
+
+* **Host unit tests** — CppUTest in `test/unit_test`, compiled for the PC (not the ARM toolchain)
+* **QEMU tests** — firmware examples in `test/qemu_test`, run with `qemu-system-arm`
+
+GitHub Actions (`.github/workflows/tests.yml`) runs both on push and pull request.
+
+Initialize the CppUTest submodule once:
+
+```console
+git submodule update --init test/external/cpputest
+```
+
+### Host unit tests
+Needs a host C++ compiler: `g++` on WSL/Linux, or Visual Studio on Windows.
+
+Standalone (recommended for coverage):
+
+```console
+cmake -S test/unit_test -B build/host-unit-tests -G Ninja
+cmake --build build/host-unit-tests
+ctest --test-dir build/host-unit-tests --output-on-failure
+```
+
+On Windows without Ninja, omit `-G Ninja` and use the Visual Studio generator.
+
+From the firmware CMake build, the same suite runs as a nested host project:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug
+```
+
+Skip it with `-DBUILD_UNIT_TESTS=OFF`.
+
+#### Coverage (GNU/Clang)
+Enabled by default (`RTOS_ENABLE_COVERAGE=ON`). After a GNU or Clang configure:
+
+```console
+cmake --build build/host-unit-tests --target coverage
+```
+
+Reports:
+
+* `build/host-unit-tests/coverage/coverage.txt`
+* `build/host-unit-tests/coverage/index.html`
+
+Install `gcovr` for the HTML report (`pip install gcovr`). `gcov` must match the compiler (the CMake target looks for `gcov-<major>`).
+
+### QEMU tests
+Needs `qemu-system-arm` on `PATH` (or `test/external/qemu/bin`).
+
+WSL/Ubuntu:
+
+```console
+sudo apt install qemu-system-arm gcc-arm-none-eabi
+```
+
+Then:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug --target qemu_tests
+ctest --preset arm-debug -R qemu --output-on-failure
+```
+
+Each test prints `QEMU_TEST_PASS` or `QEMU_TEST_FAIL` over semihosting. Skip the suite with `-DBUILD_QEMU_TESTS=OFF`.
 
 ## Edit
 I am using Visual Studio Community 2019 (set x86 in Configuration Manager) as editor and Uvision as debugger, but VSCode is also working with cmake version.

@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Host unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Init CppUTest
+        run: git submodule update --init --depth 1 test/external/cpputest
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure
+        run: cmake -S test/unit_test -B build/host-unit-tests -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build/host-unit-tests
+
+      - name: Run
+        run: ctest --test-dir build/host-unit-tests --output-on-failure
+
+  qemu-tests:
+    name: QEMU tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ARM toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi qemu-system-arm
+          qemu-system-arm --version
+          qemu-system-arm -machine help | grep -i netduino
+
+      - name: Configure
+        run: cmake --preset arm-debug -DBUILD_UNIT_TESTS=OFF
+
+      - name: Build and run
+        run: cmake --build --preset arm-debug --target qemu_tests
