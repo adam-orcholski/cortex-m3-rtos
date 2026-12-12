@@ -126,6 +126,8 @@ if(BUILD_UNIT_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_test(NAME rtos_unit_tests COMMAND ${RTOS_UNIT_TEST_EXE} -c)
 endif()
 
+# QEMU firmware tests. Built with the ARM toolchain and run from the
+# default cmake --build via the qemu_tests target (CTest + qemu-system-arm).
 option(BUILD_QEMU_TESTS "Build example firmware tests for QEMU" ON)
 
 if(BUILD_QEMU_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)

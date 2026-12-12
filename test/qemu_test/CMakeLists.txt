@@ -47,8 +47,11 @@ set(RTOS_QEMU_TESTS
     waitForSingleObject
 )
 
+set(RTOS_QEMU_ELF_TARGETS)
+
 foreach(name ${RTOS_QEMU_TESTS})
     set(tgt qemu_${name}.elf)
+    list(APPEND RTOS_QEMU_ELF_TARGETS ${tgt})
     add_executable(${tgt}
         ${CMAKE_CURRENT_SOURCE_DIR}/${name}/main.cpp
         ${RTOS_ROOT}/external/st/STM32F10x/gcc/syscalls.c
@@ -90,21 +93,17 @@ foreach(name ${RTOS_QEMU_TESTS})
 endforeach()
 
 if(QEMU_SYSTEM_ARM)
-    add_custom_target(qemu_tests
+    add_custom_target(qemu_tests ALL
         COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -R "^qemu\\."
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-        DEPENDS
-            qemu_blinky.elf
-            qemu_create_task.elf
-            qemu_critical_section.elf
-            qemu_serial_interrupt.elf
-            qemu_software_timers.elf
-            qemu_task_sleep.elf
-            qemu_using_interrupt.elf
-            qemu_waitForMultipleObjects.elf
-            qemu_waitForSingleObject.elf
+        DEPENDS ${RTOS_QEMU_ELF_TARGETS}
         COMMENT "Run QEMU example tests"
+        VERBATIM
     )
 else()
+    add_custom_target(qemu_tests
+        DEPENDS ${RTOS_QEMU_ELF_TARGETS}
+        COMMENT "QEMU tests built; qemu-system-arm not found, not run"
+    )
     message(WARNING "qemu-system-arm not found; QEMU tests are built but not registered with CTest")
 endif()

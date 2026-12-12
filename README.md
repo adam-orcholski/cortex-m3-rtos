@@ -214,15 +214,16 @@ Without Ninja, use Unix Makefiles: `--preset arm-debug-make`.
 
 Release build: `--preset arm-release`.
 
-`cmake --build` also builds and runs the host CppUTest suite from `test/unit_test`. Disable with `-DBUILD_UNIT_TESTS=OFF`.
+`cmake --build` also builds and runs the host CppUTest suite from `test/unit_test` and the QEMU firmware tests from `test/qemu_test`. Disable with `-DBUILD_UNIT_TESTS=OFF` or `-DBUILD_QEMU_TESTS=OFF`.
 
-QEMU tests (needs `qemu-system-arm`, e.g. `test/external/qemu/bin`):
+QEMU tests need `qemu-system-arm` (e.g. `test/external/qemu/bin`). Run them alone with:
 
 ```console
 cmake --build --preset arm-debug --target qemu_tests
+ctest --preset arm-debug -R qemu
 ```
 
-Or `ctest -R qemu --output-on-failure` from the build directory. Disable with `-DBUILD_QEMU_TESTS=OFF`.
+GitHub Actions (`.github/workflows/tests.yml`) runs the host unit tests and QEMU tests on push and pull request.
 
 VS Code: install **CMake Tools** and **C/C++**. Open the folder; it configures with the `arm-debug` preset and takes includes/sources from CMake.
 

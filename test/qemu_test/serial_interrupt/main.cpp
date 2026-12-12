@@ -1,4 +1,4 @@
-// QEMU test based on examples/serial_interrupt.
+// QEMU test based on examples/serial_interrupt (named static queues, no USART on QEMU).
 // Pass: producer fills the RX queue with "hello" and worker receives the full string.
 // Fail: queue create/open fails, wait fails, or received bytes do not match.
 #include <kernel.hpp>
@@ -35,8 +35,18 @@ void worker_task( void * a_parameter)
 
     kernel::hardware::debug::print( "Worker task started.\n");
 
-    auto result = kernel::sync::waitForSingleObject( rx_queue);
-    qemu_test::check( kernel::sync::WaitResult::ObjectSet == result, "WaitForSingleObject error");
+    size_t queued = 0U;
+    while ( true)
+    {
+        qemu_test::check( kernel::static_queue::size( rx_queue, queued), "queue size");
+        if ( queued >= 5U)
+        {
+            break;
+        }
+
+        auto result = kernel::sync::waitForSingleObject( rx_queue, false, 2000U);
+        qemu_test::check( kernel::sync::WaitResult::ObjectSet == result, "WaitForSingleObject error");
+    }
 
     char buffer[ 16]{};
     size_t index = 0U;
@@ -62,10 +72,9 @@ int main()
     kernel::Handle rx_queue{};
     kernel::Handle tx_queue{};
 
+    kernel::init();
     qemu_test::check( kernel::static_queue::create( rx_queue, rx_buffer, "RX queue"), "create RX queue");
     qemu_test::check( kernel::static_queue::create( tx_queue, tx_buffer, "TX queue"), "create TX queue");
-
-    kernel::init();
     qemu_test::check( kernel::task::create( worker_task, kernel::task::Priority::Medium), "create worker");
     qemu_test::check( kernel::task::create( producer_task, kernel::task::Priority::Low), "create producer");
     kernel::start();

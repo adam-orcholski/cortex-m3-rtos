@@ -15,6 +15,7 @@ volatile uint32_t g_task0_pings{};
 volatile uint32_t g_task3_pings{};
 volatile uint32_t g_task2_loops{};
 volatile bool g_task2_created{};
+volatile bool g_task2_suspended{};
 
 void task0( void * a_parameter);
 void task1( void * a_parameter);
@@ -39,7 +40,8 @@ void cleanupTask( void * a_parameter)
 {
     Task_ids & ids = *reinterpret_cast< Task_ids *>( a_parameter);
 
-    while ( false == g_task2_created || 0U == g_task0_pings || 0U == g_task3_pings || 0U == g_task2_loops)
+    while ( false == g_task2_created || false == g_task2_suspended
+        || 0U == g_task0_pings || 0U == g_task3_pings)
     {
         kernel::task::sleep( 10U);
     }
@@ -98,9 +100,10 @@ void task2( void * a_parameter)
     while ( true)
     {
         ++g_task2_loops;
-        kernel::task::sleep( 10U);
+        g_task2_suspended = true;
         auto handle = kernel::task::getCurrent();
         kernel::task::suspend( handle);
+        g_task2_suspended = false;
     }
 }
 

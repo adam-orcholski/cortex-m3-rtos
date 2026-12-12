@@ -63,5 +63,21 @@
       "name": "arm-debug-make",
       "configurePreset": "arm-debug-make"
     }
+  ],
+  "testPresets": [
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "arm-release",
+      "configurePreset": "arm-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
   ]
 }

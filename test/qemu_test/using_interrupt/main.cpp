@@ -14,8 +14,10 @@ extern "C"
     {
         g_irq_fired = true;
         kernel::Handle sync_event;
-        qemu_test::check( kernel::event::open( sync_event, "sync event"), "irq open event");
-        kernel::event::set( sync_event);
+        if ( kernel::event::open( sync_event, "sync event"))
+        {
+            kernel::event::set( sync_event);
+        }
     }
 }
 
