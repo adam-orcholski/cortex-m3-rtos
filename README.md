@@ -214,6 +214,8 @@ Without Ninja, use Unix Makefiles: `--preset arm-debug-make`.
 
 Release build: `--preset arm-release`.
 
+`cmake --build` also builds and runs the host CppUTest suite from `test/unit_test`. Disable with `-DBUILD_UNIT_TESTS=OFF`.
+
 VS Code: install **CMake Tools** and **C/C++**. Open the folder; it configures with the `arm-debug` preset and takes includes/sources from CMake.
 
 ### Other

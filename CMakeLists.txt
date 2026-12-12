@@ -87,3 +87,41 @@ if(BUILD_EXAMPLES AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         set_target_properties(${example_target} PROPERTIES OUTPUT_NAME ${example_target})
     endforeach()
 endif()
+
+# Host CppUTest suite. Built with the host compiler in a nested CMake
+# project so the ARM toolchain used for firmware does not apply.
+option(BUILD_UNIT_TESTS "Build and run host CppUTest suite" ON)
+
+if(BUILD_UNIT_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include(ExternalProject)
+    include(CTest)
+    enable_testing()
+
+    set(RTOS_UNIT_TEST_BIN_DIR ${CMAKE_BINARY_DIR}/host-unit-tests)
+
+    if(CMAKE_HOST_WIN32)
+        set(RTOS_UNIT_TEST_GENERATOR "Visual Studio 18 2026")
+        set(RTOS_UNIT_TEST_EXE ${RTOS_UNIT_TEST_BIN_DIR}/Debug/rtos_unit_tests.exe)
+        set(RTOS_UNIT_TEST_EP_EXTRA CMAKE_GENERATOR_PLATFORM x64)
+    else()
+        set(RTOS_UNIT_TEST_GENERATOR "Unix Makefiles")
+        set(RTOS_UNIT_TEST_EXE ${RTOS_UNIT_TEST_BIN_DIR}/rtos_unit_tests)
+        set(RTOS_UNIT_TEST_EP_EXTRA "")
+    endif()
+
+    ExternalProject_Add(rtos_unit_tests_host
+            SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/unit_test
+            BINARY_DIR ${RTOS_UNIT_TEST_BIN_DIR}
+            CMAKE_GENERATOR ${RTOS_UNIT_TEST_GENERATOR}
+            ${RTOS_UNIT_TEST_EP_EXTRA}
+            CMAKE_ARGS
+                -DCMAKE_BUILD_TYPE=Debug
+                -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+            INSTALL_COMMAND ""
+            TEST_COMMAND ${RTOS_UNIT_TEST_EXE} -c
+            TEST_AFTER_INSTALL TRUE
+            BUILD_ALWAYS TRUE
+    )
+
+    add_test(NAME rtos_unit_tests COMMAND ${RTOS_UNIT_TEST_EXE} -c)
+endif()
