@@ -405,7 +405,8 @@ namespace kernel::timer
         internal::lock::enter( internal::context::m_lock);
         {
             auto timer_id = internal::handle::getId< internal::timer::Id>( a_handle);
-            internal::timer::start( internal::context::m_timers, timer_id);
+            TimeMs current_time = internal::system_timer::get( internal::context::m_systemTimer);
+            internal::timer::start( internal::context::m_timers, timer_id, current_time);
         }
         internal::lock::leave( internal::context::m_lock);
     }
@@ -423,7 +424,8 @@ namespace kernel::timer
         internal::lock::enter( internal::context::m_lock);
         {
             auto timer_id = internal::handle::getId< internal::timer::Id>( a_handle);
-            internal::timer::restart( internal::context::m_timers, timer_id);
+            TimeMs current_time = internal::system_timer::get( internal::context::m_systemTimer);
+            internal::timer::restart( internal::context::m_timers, timer_id, current_time);
         }
         internal::lock::leave( internal::context::m_lock);
     }
