@@ -160,30 +160,61 @@ Open project **keil\rtos.uvprojx** or call:
 **build.BAT re** to retranslate  
 **build.BAT debug** or **build.BAT d** to start debuging  
 
-### CMake
-Only tested with arm-none-eabi toolchain.
+### CMake (Windows and WSL)
+Builds the kernel library and all examples into `build/arm-debug/`.
 
-To build lib:
+**Preconditions (both)**
+* CMake 3.21 or newer
+* Ninja
+* GNU Arm Embedded Toolchain (`arm-none-eabi-gcc`)
 
-```console
-cd cortex-m3-rtos
-mkdir build
-cd build
+If `arm-none-eabi-gcc` is on `PATH`, you can skip `TOOLCHAIN_PATH`. Otherwise pass the toolchain `bin` directory as shown below, or copy `CMakeUserPresets.json.example` to `CMakeUserPresets.json` and set it there.
 
-cmake -DTOOLCHAIN_PATH="<tools dir>" -DCMAKE_TOOLCHAIN_FILE="../cubeide-gcc.cmake" -G"MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug  ..
-
-cmake --build .
-```
-
-I have used "d:/STM32CubeIDE_1.16.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.12.3.rel1.win32_1.0.200.202406191623/tools/bin/" as TOOLCHAIN_PATH, since I already had CubeIde installed, but you can download it manually.
-
-To build examples, do the same as above, but starting from example directory, for example: "examples\create_task". Of course cmake path to toolchain will be different:
+#### Windows
+Install tools (once):
 
 ```console
-cmake -DTOOLCHAIN_PATH="d:/STM32CubeIDE_1.16.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.12.3.rel1.win32_1.0.200.202406191623/tools/bin/" -DCMAKE_TOOLCHAIN_FILE="../../../cubeide-gcc.cmake" -G"MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug  ..
-
-cmake --build .
+winget install Kitware.CMake
+winget install Ninja-build.Ninja
+winget install Arm.GnuArmEmbeddedToolchain
 ```
+
+Open a **new** terminal so `PATH` updates, then from the repo root:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug
+```
+
+If CMake cannot find the compiler, pass the `bin` folder (version folder name may differ):
+
+```console
+cmake --preset arm-debug "-DTOOLCHAIN_PATH=C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/bin"
+cmake --build --preset arm-debug
+```
+
+Without Ninja, use MinGW Make: `--preset arm-debug-mingw`.
+
+#### WSL (Ubuntu/Debian)
+Install tools (once):
+
+```console
+sudo apt update
+sudo apt install cmake ninja-build gcc-arm-none-eabi
+```
+
+From the repo root:
+
+```console
+cmake --preset arm-debug
+cmake --build --preset arm-debug
+```
+
+Without Ninja, use Unix Makefiles: `--preset arm-debug-make`.
+
+Release build: `--preset arm-release`.
+
+VS Code: install **CMake Tools** and **C/C++**. Open the folder; it configures with the `arm-debug` preset and takes includes/sources from CMake.
 
 ### Other
 
