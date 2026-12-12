@@ -1,0 +1,19 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "arm-debug-local",
+      "displayName": "ARM Cortex-M3 Debug (local toolchain)",
+      "inherits": "arm-debug",
+      "cacheVariables": {
+        "TOOLCHAIN_PATH": "/path/to/arm-none-eabi/bin/"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "arm-debug-local",
+      "configurePreset": "arm-debug-local"
+    }
+  ]
+}

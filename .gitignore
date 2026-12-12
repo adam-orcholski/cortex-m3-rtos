@@ -1,0 +1,69 @@
+# Local CMake toolchain path
+CMakeUserPresets.json
+
+# QEMU local binary drop
+/test/external/qemu/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+cmake-build-*/
+build/
+
+# Firmware and compiler output
+*.elf
+*.hex
+*.bin
+*.axf
+*.map
+*.o
+*.obj
+*.a
+*.lib
+*.d
+*.crf
+*.dep
+*.lst
+*.lnp
+*.iex
+*.build_log.htm
+
+# Keil uVision
+**/Listings/
+**/Objects/
+*.uvguix.*
+*.uvoptx.bak
+*.uvprojx.bak
+*.scvd
+log.txt
+
+# MSVC / Visual Studio
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ipch/
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Editors and OS
+.idea/
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

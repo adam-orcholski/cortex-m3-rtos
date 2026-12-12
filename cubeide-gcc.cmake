@@ -7,17 +7,31 @@ set (CMAKE_SYSTEM_NAME "Generic" CACHE STRING "")
 # Skip link step during toolchain validation.
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-# Specify toolchain. NOTE When building from inside STM32CubeIDE the location of the toolchain is resolved by the "MCU Toolchain" project setting (via PATH).  
+# Specify toolchain. NOTE When building from inside STM32CubeIDE the location of the toolchain is resolved by the "MCU Toolchain" project setting (via PATH).
+# TOOLCHAIN_PATH is the directory that contains arm-none-eabi-gcc. Empty uses PATH.
+if(TOOLCHAIN_PATH)
+        file(TO_CMAKE_PATH "${TOOLCHAIN_PATH}" TOOLCHAIN_PATH)
+        if(NOT TOOLCHAIN_PATH MATCHES "/$")
+                set(TOOLCHAIN_PATH "${TOOLCHAIN_PATH}/")
+        endif()
+endif()
+
+if(WIN32)
+        set(TOOLCHAIN_EXT ".exe")
+else()
+        set(TOOLCHAIN_EXT "")
+endif()
+
 set(TOOLCHAIN_PREFIX   "arm-none-eabi-")
-set(CMAKE_C_COMPILER   "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}gcc.exe")
-set(CMAKE_ASM_COMPILER "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}gcc.exe")
-set(CMAKE_CXX_COMPILER "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}g++.exe")
-set(CMAKE_AR           "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ar.exe")
-set(CMAKE_LINKER       "${TOOLCHAIN_PATH}{TOOLCHAIN_PREFIX}ld.exe")
-set(CMAKE_OBJCOPY      "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}objcopy.exe")
-set(CMAKE_RANLIB       "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ranlib.exe")
-set(CMAKE_SIZE         "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}size.exe")
-set(CMAKE_STRIP        "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ld.exe")
+set(CMAKE_C_COMPILER   "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}gcc${TOOLCHAIN_EXT}")
+set(CMAKE_ASM_COMPILER "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}gcc${TOOLCHAIN_EXT}")
+set(CMAKE_CXX_COMPILER "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}g++${TOOLCHAIN_EXT}")
+set(CMAKE_AR           "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ar${TOOLCHAIN_EXT}")
+set(CMAKE_LINKER       "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ld${TOOLCHAIN_EXT}")
+set(CMAKE_OBJCOPY      "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}objcopy${TOOLCHAIN_EXT}")
+set(CMAKE_RANLIB       "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}ranlib${TOOLCHAIN_EXT}")
+set(CMAKE_SIZE         "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}size${TOOLCHAIN_EXT}")
+set(CMAKE_STRIP        "${TOOLCHAIN_PATH}${TOOLCHAIN_PREFIX}strip${TOOLCHAIN_EXT}")
 
 MESSAGE(STATUS "ss CMAKE_C_COMPILER: ${CMAKE_C_COMPILER}")
 MESSAGE(STATUS "ss CMAKE_CXX_COMPILER: ${CMAKE_CXX_COMPILER}")
