@@ -125,3 +125,11 @@ if(BUILD_UNIT_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 
     add_test(NAME rtos_unit_tests COMMAND ${RTOS_UNIT_TEST_EXE} -c)
 endif()
+
+option(BUILD_QEMU_TESTS "Build example firmware tests for QEMU" ON)
+
+if(BUILD_QEMU_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include(CTest)
+    enable_testing()
+    add_subdirectory(test/qemu_test)
+endif()

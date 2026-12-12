@@ -216,6 +216,14 @@ Release build: `--preset arm-release`.
 
 `cmake --build` also builds and runs the host CppUTest suite from `test/unit_test`. Disable with `-DBUILD_UNIT_TESTS=OFF`.
 
+QEMU tests (needs `qemu-system-arm`, e.g. `test/external/qemu/bin`):
+
+```console
+cmake --build --preset arm-debug --target qemu_tests
+```
+
+Or `ctest -R qemu --output-on-failure` from the build directory. Disable with `-DBUILD_QEMU_TESTS=OFF`.
+
 VS Code: install **CMake Tools** and **C/C++**. Open the folder; it configures with the `arm-debug` preset and takes includes/sources from CMake.
 
 ### Other
