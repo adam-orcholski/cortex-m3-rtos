@@ -26,14 +26,14 @@ void task_routine( void * a_parameter)
     TimerTask & timer_task = *reinterpret_cast< TimerTask *>( a_parameter);
 
     kernel::hardware::debug::print( "task - start\r\n");
-    kernel::timer::start( timer_task.handle);
 
     while ( true)
     {
-        const kernel::TimeMs before = kernel::getTime();
+        const kernel::TimeMs started = kernel::getTime();
+        kernel::timer::restart( timer_task.handle);
         const kernel::sync::WaitResult wait_result = kernel::sync::waitForSingleObject( timer_task.handle, true);
         qemu_test::check( kernel::sync::WaitResult::ObjectSet == wait_result, "timer wait error");
-        qemu_test::check( kernel::getTime() - before >= timer_task.interval, "timer expired too early");
+        qemu_test::check( kernel::getTime() - started >= timer_task.interval, "timer expired too early");
 
         switch ( task)
         {
@@ -50,8 +50,6 @@ void task_routine( void * a_parameter)
             ++g_pings[ 2];
             break;
         }
-
-        kernel::timer::restart( timer_task.handle);
 
         if ( g_pings[ 2] >= 1U)
         {

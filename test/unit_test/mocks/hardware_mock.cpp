@@ -163,6 +163,6 @@ namespace kernel::internal::hardware::task
     uint32_t Stack::getStackPointer() volatile
     {
         mock("hardware").actualCall("Stack::getStackPointer");
-        return reinterpret_cast<uint32_t>(&m_data[stack_size - 8U]);
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&m_data[stack_size - 8U]));
     }
 }

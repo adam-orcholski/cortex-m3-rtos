@@ -67,7 +67,7 @@ namespace kernel::internal::task
         
         new_task.m_priority = a_priority;
         new_task.m_routine = a_routine;
-        new_task.m_stack.init( reinterpret_cast< uint32_t>( a_task_routine));
+        new_task.m_stack.init( static_cast< uint32_t>( reinterpret_cast< uintptr_t>( a_task_routine)));
         new_task.m_sp = new_task.m_stack.getStackPointer();
         new_task.m_parameter = a_parameter;
         
